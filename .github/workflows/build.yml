@@ -35,7 +35,7 @@ jobs:
               const response = await github.rest.actions.downloadJobLogsForWorkflowRun({owner: context.repo.owner, repo: context.repo.repo, job_id: job.id});
               const text = typeof response.data === 'string' ? response.data : Buffer.from(response.data).toString();
               const lines = text.split('\n').filter(x => !x.includes('Fetch remote repository') && !x.includes('Loading local repository') && !x.includes('Relay previous failure'));
-              core.notice('Previous job ' + job.id + '\n' + lines.slice(-110).join('\n'));
+              core.notice('Previous job ' + job.id + '\n' + lines.filter(x => /error|failed|failure|exception|Warning:|What went wrong|Could not|^.* e: /i.test(x)).join('\n').slice(-3500));
             }
       - uses: android-actions/setup-android@v3
       - uses: gradle/actions/setup-gradle@v4
