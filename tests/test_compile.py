@@ -62,6 +62,40 @@ class CompileTests(unittest.TestCase):
                 self.assertIn('label start:', path.read_text())
                 self.assertIn('play music', path.read_text())
 
+    def test_standard_screens_roundtrip_without_local_display_stubs(self):
+        source = (ROOT / 'tests/fixtures/screen-menus.rpy').read_text()
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'x-menus.rpy'
+            for _ in range(2):
+                path.write_text(source)
+                result = json.loads(bridge.compile_file(str(path), logical_name='x-menus.rpy'))
+                self.assertTrue(result['ok'], result)
+                blob = path.with_suffix('.rpyc').read_bytes()
+                for slot in (1, 2):
+                    _, start, length = struct.unpack_from('<III', blob, 10 + (slot-1)*12)
+                    payload = zlib.decompress(blob[start:start+length])
+                    self.assertNotIn(b'renpy_compile', payload)
+                    self.assertNotIn(b'_Dummy', payload)
+                decoded = json.loads(bridge.convert(str(path.with_suffix('.rpyc'))))
+                self.assertTrue(decoded['ok'], decoded)
+                self.assertIn('screen regression_menu', path.read_text())
+                self.assertIn('add EXTRAS_BG', path.read_text())
+                self.assertIn('rows = max', path.read_text())
+
+    def test_screen_syntax_is_checked_not_executed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'x-menus.rpy'
+            marker = Path(tmp) / 'not-executed'
+            path.write_text(f'screen probe():\n    $ open({str(marker)!r}, "w").write("bad")\n')
+            self.assertTrue(json.loads(bridge.compile_file(str(path)))['ok'])
+            self.assertFalse(marker.exists())
+            for source in ('screen probe():\n    $ rows =\n',
+                           'screen probe():\n    definitely_unknown_child 1\n'):
+                path.write_text(source)
+                result = json.loads(bridge.compile_file(str(path)))
+                self.assertFalse(result['ok'], result)
+                self.assertRegex(result['error'], r'line 2|:2:')
+
     def test_invalid_syntax_line_and_no_partial_output(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / 'bad.rpy'
@@ -83,7 +117,7 @@ class CompileTests(unittest.TestCase):
     def test_unsupported_and_version_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / 'bad.rpy'
-            for source in ('python early:\n    x = 1\n', 'screen x():\n    pass\n', 'layeredimage x:\n    always "x"\n'):
+            for source in ('python early:\n    x = 1\n', 'layeredimage x:\n    always "x"\n'):
                 path.write_text(source)
                 self.assertFalse(json.loads(bridge.compile_file(str(path)))['ok'])
             self.assertFalse(json.loads(bridge.compile_file(str(path), '7'))['ok'])

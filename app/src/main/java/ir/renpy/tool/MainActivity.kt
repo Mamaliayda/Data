@@ -104,7 +104,7 @@ class MainActivity : ComponentActivity() {
                                 TextButton(enabled = !state.running, onClick = { compileMode = true }) { Text("کامپایل") }
                             }
                             Text(if (compileMode) "سورس ‎.rpy → فایل ‎.rpyc • هدف فقط Ren’Py 8.3.7" else "فایل کامپایل‌شده ‎.rpyc → سورس ‎.rpy")
-                            if (compileMode) Text("syntax check خودکار پیش از ذخیره. نسخهٔ ۷ و screen/layeredimage/python early پشتیبانی نمی‌شوند. حداکثر سورس ۲ مگابایت.")
+                            if (compileMode) Text("syntax check خودکار پیش از ذخیره. Screen Language استاندارد پشتیبانی می‌شود؛ نسخهٔ ۷ و style/layeredimage/python early پشتیبانی نمی‌شوند. حداکثر سورس ۲ مگابایت.")
                             Text("فقط فایل‌های مجاز خود را انتخاب کنید. حداکثر ۳۲ مگابایت برای هر فایل.")
                             Button(enabled = !state.running, onClick = { files.launch(arrayOf("*/*")) }) { Text("انتخاب فایل‌ها یا ZIP") }
                             OutlinedButton(enabled = !state.running, onClick = { folder.launch(null) }) { Text("انتخاب پوشهٔ ورودی (بازگشتی)") }
@@ -124,7 +124,7 @@ class MainActivity : ComponentActivity() {
                             Text("کامپایل • آزمایشی", style = MaterialTheme.typography.headlineSmall)
                             Spacer(Modifier.height(8.dp))
                             Text("سورس ‎.rpy → فایل ‎.rpyc")
-                            Text("parser اصلی Ren’Py 8.3.7 برای دیالوگ، label، menu، شرط/حلقه، Python، تصویر/ATL و دستورات استاندارد صدا و window. فقط هدف 8.3.7؛ سازگاری سایر نسخه‌ها تضمین نمی‌شود.")
+                            Text("parser اصلی Ren’Py 8.3.7 برای دیالوگ، label، menu، screen استاندارد، شرط/حلقه، Python، تصویر/ATL و دستورات استاندارد صدا و window. فقط هدف 8.3.7؛ سازگاری سایر نسخه‌ها تضمین نمی‌شود.")
                             Button(enabled = !state.running, onClick = { compileMode = true }) { Text("انتخاب حالت کامپایل") }
                         } } }
                     }

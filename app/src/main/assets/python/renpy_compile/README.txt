@@ -11,3 +11,8 @@ runtime.py supplies a Python port of lexersupport, explicit non-runtime stubs,
 bootstrap, strict supported-node validation and the RPYC2 writer.
 The app never executes game Python or calls display/audio/lint callbacks.
 Python-future 1.0.0 is packaged by Chaquopy pip, MIT, Ed Schofield and contributors.
+Screen support: unmodified upstream sl2/slproperties.py and sldisplayables.py
+are now bundled and slparser.init() connects the standard child statements.
+Display stand-ins are canonical pickle GLOBAL references, never local _Dummy
+instances: the target engine supplies the real class/function when loading RPYC.
+This covers standard SL2, not custom screen-language registrations from game code.

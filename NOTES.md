@@ -81,3 +81,8 @@ APK شامل کامپایل: https://github.com/Mamaliayda/Data/actions/runs/464
 گزارش امولاتور: https://github.com/Mamaliayda/Data/actions/runs/46403060155/artifacts/15370093273
 
 محدودیت‌های تأییدنشده همچنان پابرجاست: گوشی ARM64 واقعی، API 34، آزمون تعاملی SAF/ZIP و همهٔ ترکیب‌های دستورهای Ren’Py. کامپایل آزمایشی است و lint/اجرای کل بازی یا صحت وابستگی‌ها را تضمین نمی‌کند. rpycdec در این مسیر کامپایل استفاده نشده است.
+
+## اشکال گزارش‌شدهٔ x-menus.rpy و برنامهٔ اصلاح
+پیام‌های add/button/frame و `$ rows` به ثبت‌نشدن Screen Language مربوط‌اند، نه به نبود تصاویر. در نسخهٔ قبلی تعریف screen عمداً پشتیبانی نمی‌شد، ولی قبل از بررسی node به parser ناقص می‌رسید و پیام نامفهوم می‌داد. سورس کامل فایل کاربر در دسترس نیست؛ فقط قطعات گزارش‌شده قابل بازتولیدند.
+
+برای گسترش واقعی، ماژول‌های اصلی `sl2/sldisplayables.py` و `sl2/slproperties.py` نسخه 8.3.7 و فراخوانی `slparser.init()` لازم‌اند. callableهای نمایش در AST باید با نام canonical موتور pickle شوند (نه کلاس _Dummy محلی کامپایلر). پذیرش اصلاح: نمونهٔ رگرسیون add/button/frame/inline Python همراه for/use، SDK واقعی که screen را از RPYC بدون سورس نمایش/اجرا کند، و تست Chaquopy. صرف رفع خطای parse کافی نیست.

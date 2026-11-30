@@ -58,6 +58,25 @@ class BridgeTest {
             assertFalse(BridgeResult.parse(bridge.callAttr("compile_file", source.absolutePath).toString()).ok)
         } finally { source.delete(); compiled.delete() }
     }
+    @Test fun standardScreenCompilesOnAndroid() {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val context = instrumentation.targetContext
+        if (!Python.isStarted()) Python.start(AndroidPlatform(context))
+        val bridge = Python.getInstance().getModule("bridge")
+        val source = File(context.cacheDir, "x-menus.rpy")
+        val compiled = File(context.cacheDir, "x-menus.rpyc")
+        try {
+            instrumentation.context.assets.open("screen-menus.rpy").use { input ->
+                source.outputStream().use { input.copyTo(it) }
+            }
+            val result = BridgeResult.parse(bridge.callAttr("compile_file", source.absolutePath, "8.3.7", "x-menus.rpy").toString())
+            assertTrue(result.error, result.ok)
+            assertTrue(compiled.length() > 100)
+            val decoded = BridgeResult.parse(bridge.callAttr("convert", compiled.absolutePath).toString())
+            assertTrue(decoded.error, decoded.ok)
+            assertTrue(source.readText().contains("screen regression_menu"))
+        } finally { source.delete(); compiled.delete() }
+    }
     @Test fun bridgeJsonContract() {
         val result = BridgeResult.parse("""{"ok":true,"output":"/tmp/a.rpy","log":"آزمایش","error":""}""")
         assertTrue(result.ok)

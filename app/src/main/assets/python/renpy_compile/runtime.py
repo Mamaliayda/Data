@@ -130,7 +130,33 @@ _atl_names = json.loads((Path(__file__).parent / 'atl_names.json').read_text())
 renpy.atl.PROPERTIES.update(dict.fromkeys(_atl_names['properties']))
 renpy.atl.warpers.update(dict.fromkeys(_atl_names['warpers']))
 
-SUPPORTED = {'Init', 'Define', 'Default', 'Label', 'Say', 'Menu', 'If', 'While',
+# Register standard SL2 using the unmodified upstream declarations. Every
+# display callable is a pickle GLOBAL with its real engine module/name. These
+# stand-ins are NEVER instantiated/executed; the SDK resolves the real callable.
+def _no_display(*args, **kwargs):
+    raise RuntimeError('Display execution is forbidden in the compiler')
+
+def _display_symbol(module_name, name):
+    module = sys.modules.get(module_name) or stub(module_name)
+    value = type(name, (), {'__module__': module_name, '__init__': _no_display})
+    setattr(module, name, value)
+    return value
+
+_DISPLAY_SYMBOLS = {
+    'renpy.display.layout': ['Container', 'Null', 'MultiBox', 'Grid', 'Side', 'Window', 'NearRect'],
+    'renpy.display.behavior': ['Timer', 'Input', 'Button', 'Bar', 'MouseArea', 'OnEvent', 'DismissBehavior', 'AreaPicker'],
+    'renpy.display.motion': ['Transform'],
+    'renpy.display.dragdrop': ['Drag', 'DragGroup'],
+    'renpy.text.text': ['Text'],
+    'renpy.ui': ['_key', '_imagebutton', '_textbutton', '_label', '_bar', '_vbar', '_hbar', '_viewport', '_vpgrid', '_imagemap', '_hotspot', '_hotbar'],
+}
+for _module, _names in _DISPLAY_SYMBOLS.items():
+    for _name in _names:
+        _display_symbol(_module, _name)
+import renpy.sl2.sldisplayables
+renpy.sl2.slparser.init()
+
+SUPPORTED = {'Screen', 'Init', 'Define', 'Default', 'Label', 'Say', 'Menu', 'If', 'While',
              'Jump', 'Call', 'Return', 'Pass', 'Scene', 'Show', 'Hide', 'With',
              'Image', 'Transform', 'Python', 'UserStatement', 'Translate',
              'EndTranslate', 'TranslateString', 'TranslateBlock', 'TranslateEarlyBlock'}
