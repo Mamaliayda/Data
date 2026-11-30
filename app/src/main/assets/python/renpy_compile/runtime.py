@@ -107,6 +107,9 @@ def make_script():
 import renpy.statements
 _handlers = []
 exports = types.ModuleType('renpy.exports')
+# Trusted common statement parsers use the script-facing renpy namespace.
+# In particular show/call screen delegates argument parsing to this real parser.
+exports.parser = renpy.parser
 exports.register_statement = renpy.statements.register
 exports.push_error_handler = lambda h: _handlers.append(h)
 exports.pop_error_handler = lambda: _handlers.pop()

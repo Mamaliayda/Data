@@ -62,6 +62,43 @@ class CompileTests(unittest.TestCase):
                 self.assertIn('label start:', path.read_text())
                 self.assertIn('play music', path.read_text())
 
+    def test_screen_statement_argument_parsers(self):
+        source = '''label start:
+    show screen test(1, caption="hello") nopredict with dissolve
+    show screen expression "test" pass (2, caption="world") zorder 5 as preview
+    hide screen test
+    call screen test(items=list(range(8)))
+    call screen expression "test" pass (items=[1, 2])
+    return
+'''
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'x-script.rpy'
+            for _ in range(2):
+                path.write_text(source)
+                result = json.loads(bridge.compile_file(str(path), logical_name='x-script.rpy'))
+                self.assertTrue(result['ok'], result)
+                decoded = json.loads(bridge.convert(str(path.with_suffix('.rpyc'))))
+                self.assertTrue(decoded['ok'], decoded)
+                self.assertIn('call screen', path.read_text())
+
+    def test_call_screen_on_cold_python_start(self):
+        import subprocess
+        code = """
+import json, sys
+from pathlib import Path
+sys.path.insert(0, sys.argv[1])
+import bridge
+p = Path(sys.argv[2])
+p.write_text('label start:\\n    call screen menu(items=[1, 2])\\n    return\\n')
+r = json.loads(bridge.compile_file(str(p), logical_name='x-script.rpy'))
+assert r['ok'], r
+"""
+        with tempfile.TemporaryDirectory() as tmp:
+            run = subprocess.run([sys.executable, '-c', code,
+                                  str(ROOT / 'app/src/main/assets/python'), str(Path(tmp) / 'x-script.rpy')],
+                                 capture_output=True, text=True)
+            self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+
     def test_standard_screens_roundtrip_without_local_display_stubs(self):
         source = (ROOT / 'tests/fixtures/screen-menus.rpy').read_text()
         with tempfile.TemporaryDirectory() as tmp:

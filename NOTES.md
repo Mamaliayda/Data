@@ -97,3 +97,9 @@ APK جدید: https://github.com/Mamaliayda/Data/actions/runs/46407748906/artifa
 گزارش emulator: https://github.com/Mamaliayda/Data/actions/runs/46407748906/artifacts/15372917719
 
 محدودیت تاریخی «تعریف screen پشتیبانی نمی‌شود» در نسخهٔ قبلی اکنون برای SL2 استاندارد برطرف شده؛ style مستقل و ثبت SL سفارشی/دستورهای بازی هنوز اضافه نشده‌اند. فایل کامل x-menus.rpy ارائه نشده و تأیید کل آن فایل ادعا نمی‌شود؛ fixture فقط بازتولید قطعات گزارش‌شده است.
+
+
+## اصلاح خطای renpy.exports.parser و تصحیح اعتبارسنجی قبلی
+خطای گزارش‌شدهٔ x-script.rpy با سورس کوچک `call screen test(1)` در شروع سرد Python بازتولید شد. callback رسمی `parse_show_call_screen` در common از `renpy.parser.parse_arguments` استفاده می‌کند؛ globals این callback به exports محدود ما وصل است و exports.parser جا افتاده بود. ارجاع صریح به parser واقعی اضافه شد (بدون fallback عمومی یا ساخت AST جعلی). تست show/call با پارامتر و expression، شروع سرد، رفت‌وبرگشت و instrumentation گسترش یافت.
+
+**تصحیح مهم شواهد تاریخی:** سبزبودن step آزمون SDK در runهای قبلی اثبات اجرای موفق SDK نبود: shell پیش‌فرض نامشخص GitHub در pipeline به `tee` بدون pipefail می‌توانست شکست Python را پنهان کند. ادعای اجرای screen توسط SDK در یادداشت‌های قبلی معتبر محسوب نمی‌شود تا اجرای جدیدِ fail-fast انجام شود. تست‌های مستقیم pytest/instrumentation مستقل از این مشکل‌اند. workflow اکنون shell bash با pipefail و تنظیم صریح `set -euo pipefail` دارد، و receipt `sdk-verified.json` فقط پس از همهٔ assertهای اجرای واقعی ایجاد و در workflow الزامی می‌شود.

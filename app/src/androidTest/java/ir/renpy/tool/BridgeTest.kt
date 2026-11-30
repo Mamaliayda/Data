@@ -69,12 +69,14 @@ class BridgeTest {
             instrumentation.context.assets.open("screen-menus.rpy").use { input ->
                 source.outputStream().use { input.copyTo(it) }
             }
+            source.appendText("\nlabel probe:\n    show screen regression_menu(items=[1, 2])\n    hide screen regression_menu\n    call screen expression \"regression_menu\" pass (items=[1, 2])\n    return\n")
             val result = BridgeResult.parse(bridge.callAttr("compile_file", source.absolutePath, "8.3.7", "x-menus.rpy").toString())
             assertTrue(result.error, result.ok)
             assertTrue(compiled.length() > 100)
             val decoded = BridgeResult.parse(bridge.callAttr("convert", compiled.absolutePath).toString())
             assertTrue(decoded.error, decoded.ok)
             assertTrue(source.readText().contains("screen regression_menu"))
+            assertTrue(source.readText().contains("call screen"))
         } finally { source.delete(); compiled.delete() }
     }
     @Test fun bridgeJsonContract() {

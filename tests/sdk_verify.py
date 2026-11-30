@@ -14,6 +14,8 @@ import bridge
 sdk = Path(sys.argv[1]).resolve()
 reports = ROOT / 'test-reports'
 reports.mkdir(exist_ok=True)
+receipt = reports / 'sdk-verified.json'
+receipt.unlink(missing_ok=True)
 with tempfile.TemporaryDirectory() as tmp:
     project = Path(tmp)
     game = project / 'game'
@@ -47,7 +49,9 @@ label start:
     call increment
     if value != 3:
         $ raise Exception("compiled flow is wrong")
-    call screen regression_menu(list(range(8)))
+    show screen regression_menu(items=list(range(8)))
+    hide screen regression_menu
+    call screen expression "regression_menu" pass (items=list(range(8)))
     if _return != 2:
         $ raise Exception("screen inline Python/Return did not execute correctly")
     $ renpy.say(e, "Compiled dialogue", interact=False)
@@ -78,5 +82,7 @@ label increment:
     assert not list(game.glob('*.rpy')), 'Source unexpectedly present'
     assert before == hashlib.sha256(output.read_bytes()).hexdigest(), 'SDK rewrote compiled output'
     assert screen_hash == hashlib.sha256((game / 'x-menus.rpyc').read_bytes()).hexdigest()
+    receipt.write_text(json.dumps({'sdk': '8.3.7', 'executed': True, 'source_deleted': True,
+                                   'screen_return': 2, 'rpyc_unchanged': True}))
     print('SDK 8.3.7 rendered screen, evaluated inline Python and returned rows=2.')
     print('SDK 8.3.7 executed our source-free RPYC: flow, Python, dialogue and ATL load verified.')

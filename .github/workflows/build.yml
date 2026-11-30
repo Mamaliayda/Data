@@ -8,6 +8,9 @@ on:
         description: Run Android API 30 smoke and Chaquopy tests
         type: boolean
         default: false
+defaults:
+  run:
+    shell: bash
 permissions:
   contents: read
   actions: read
@@ -36,9 +39,11 @@ jobs:
           python -m pytest tests -v --junitxml=test-reports/python.xml
       - name: Execute compiler output with real RenPy SDK 8.3.7
         run: |
+          set -euo pipefail
           curl --fail --location --retry 3 https://github.com/renpy/renpy/releases/download/8.3.7.25031702/renpy-8.3.7-sdk.tar.bz2 -o /tmp/renpy-sdk.tar.bz2
           tar -xjf /tmp/renpy-sdk.tar.bz2 -C /tmp
           xvfb-run -a python tests/sdk_verify.py /tmp/renpy-8.3.7-sdk 2>&1 | tee test-reports/sdk-validation.log
+          test -s test-reports/sdk-verified.json
       - name: Kotlin unit tests
         run: bash scripts/ci-gradle.sh testDebugUnitTest
       - name: Build debug APK
