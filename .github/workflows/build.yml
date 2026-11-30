@@ -106,7 +106,7 @@ jobs:
                 const response = await github.rest.actions.downloadJobLogsForWorkflowRun({owner: context.repo.owner, repo: context.repo.repo, job_id: job.id});
                 const text = typeof response.data === 'string' ? response.data : Buffer.from(response.data).toString();
                 const lines = text.split('\n').filter(x => x.length < 600 && !x.includes('Downloading') && !x.includes('Fetch remote repository') && !x.includes('Loading local repository'));
-                const tail = lines.slice(-200).join('\n');
+                const tail = lines.filter(x => !x.includes('\tat ') && !x.includes('##[debug]')).slice(-200).join('\n');
                 for (let i = 0; i < tail.length; i += 3000) core.notice('Run ' + run_id + ' job ' + job.id + ' part ' + i + '\n' + tail.slice(i, i + 3000));
               }
             }
