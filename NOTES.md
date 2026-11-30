@@ -27,3 +27,24 @@ Chaquopy 17.2.0 با Python 3.10 و minSdk 26 سازگار است. unrpyc واب
 - پل Python روی CPython 3.11.2: سه تست با دو fixture واقعی Ren’Py 8.2، ورودی خراب، مفقود و try-harder موفق بود.
 - `./gradlew assembleDebug` اجرا شد: قبل از Gradle با نبود JAVA_HOME/java شکست خورد؛ APK تولید نشد و هیچ تست Android اجرا نشده است.
 - موتور کامپایل آزمایشی وارد محصول نشده؛ کد بازی یا python early اجرا نمی‌شود.
+
+
+## انتقال ساخت به GitHub Actions — وضعیت جدید ۲۰۲۶/۱۱/۳۰
+
+محدودیت ساخت محلی همچنان برقرار است، اما نتیجهٔ قدیمی «APK تولید نشد» فقط مربوط به sandbox است و دیگر وضعیت کل پروژه نیست.
+
+- workflow روی همین برنچ `arena/ae3e68ff-data` ایجاد شد؛ هیچ تغییری روی main انجام نشد. Wrapper کامل Gradle 8.9 (Unix/Windows/JAR/properties) commit شد.
+- runner: ubuntu-latest، Temurin 17، Python 3.10، Android SDK 34. job اختیاری API 30 / x86_64 با emulator-runner، am start، بررسی PID، instrumentation و ذخیره logcat/crash.
+- خطای اول از لاگ: `Failed to find package 'tools'` در setup-android. بستهٔ حذف‌شده با `platform-tools platforms;android-34 build-tools;34.0.0` جایگزین شد.
+- یک اجرای resolve پلاگین Chaquopy 17.2.0 شکست خورد؛ نسخه‌ها بدون شواهد تغییر نکردند. اجراهای بعدی با همان نسخه‌ها سبز شدند؛ علت شبکه‌ای دقیق آن شکست اثبات نشده است.
+- خطای واقعی Android از لاگ instrumentation: `OSError: This platform lacks a functioning sem_open implementation`. unrpyc در import برای multiprocessing، Lock می‌ساخت و فقط ImportError را می‌گرفت. وصلهٔ کوچک vendor، OSError را نیز به fallback تک‌ریسمانی موجود هدایت می‌کند. مجوز/نام سازندگان حفظ و تست رگرسیون این مسیر اضافه شد.
+- دسترسی sandbox به log storage redirectها ممکن نبود؛ job diagnostics لاگ خطا را روی runner خوانده و در annotationهای قابل دسترسی GitHub API قرار می‌دهد.
+
+### نتیجه نهایی اثبات‌شده
+Run سبز: https://github.com/Mamaliayda/Data/actions/runs/46399648125 (commit dc50178).
+هر دو job build و emulator موفق: چهار تست pytest، دو تست JVM، assembleDebug و سه تست instrumentation. تست Android شامل بارگذاری واقعی Chaquopy/unrpyc، ورودی خراب و تبدیل دو fixture واقعی question/tutorial نسخه 8.2 است. نصب و بازشدن Activity و وجود PID نیز قبل از instrumentation بررسی شد؛ بررسی fatal crash اسکریپت موفق بود.
+
+APK: https://github.com/Mamaliayda/Data/actions/runs/46399648125/artifacts/15367839522
+گزارش امولاتور/logcat: https://github.com/Mamaliayda/Data/actions/runs/46399648125/artifacts/15368464541
+
+API 34، ARM64 روی دستگاه فیزیکی، مسیر تعاملی SAF/ZIP، اعلان و سرویس طولانی، RTL و اشتراک هنوز با تست end-to-end تأیید نشده‌اند. کامپایل همچنان به‌زودی است؛ تصمیم امکان‌سنجی تغییر نکرده است.
