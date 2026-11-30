@@ -1,6 +1,5 @@
 """
-PoC: compile .rpy -> .rpyc with Ren'Py's own parser (8.3.7 source) + minimal stubs.
-usage: python3 compile_poc.py <out.rpyc> <in.rpy>
+Experimental Ren'Py 8.3.7 parser bootstrap; execution/display code is never used.
 """
 import sys, os, types, struct, zlib, hashlib, time, traceback, collections, importlib
 
@@ -126,6 +125,7 @@ for _name in ('000statements.rpy.py', '000window.rpy.py'):
 # Names extracted from Ren'Py 8.3.7 display/transform.py and common/000atl.rpy.
 # Only membership is used by the parser; no display/runtime interpolation executes.
 import json
+import ast as python_ast
 _atl_names = json.loads((Path(__file__).parent / 'atl_names.json').read_text())
 renpy.atl.PROPERTIES.update(dict.fromkeys(_atl_names['properties']))
 renpy.atl.warpers.update(dict.fromkeys(_atl_names['warpers']))
@@ -150,20 +150,28 @@ def compile_source(source, logical_name):
             raise CompileError('\n'.join(str(e) for e in renpy.parser.parse_errors[:20]))
         if renpy.parser.deferred_parse_errors:
             raise CompileError(str(dict(renpy.parser.deferred_parse_errors)))
+        labels = set()
         for node in renpy.script.collapse_stmts(stmts):
             kind = type(node).__name__
+            if kind == 'Label':
+                if node.name in labels:
+                    raise CompileError(f'{logical_name}:{node.linenumber}: duplicate label {node.name}')
+                labels.add(node.name)
             if kind not in SUPPORTED:
                 raise CompileError(f'{logical_name}:{node.linenumber}: {kind} در کامپایل آزمایشی پشتیبانی نمی‌شود')
         # Python syntax only. compile() builds a code object but does not execute it.
         for code in script.all_pycode:
             try:
-                compile(code.source, logical_name, 'eval' if code.mode == 'eval' else 'exec')
+                mode = 'eval' if code.mode == 'eval' else 'exec'
+                tree = python_ast.parse(code.source, filename=logical_name, mode=mode, feature_version=(3, 9))
+                compile(tree, logical_name, mode)
             except SyntaxError as exc:
                 line = code.location[1] + (exc.lineno or 1) - 1
                 raise CompileError(f'{logical_name}:{line}: {exc.msg}') from exc
         for expr in script.all_pyexpr:
             try:
-                compile(str(expr), logical_name, 'eval')
+                tree = python_ast.parse(str(expr), filename=logical_name, mode='eval', feature_version=(3, 9))
+                compile(tree, logical_name, 'eval')
             except SyntaxError as exc:
                 raise CompileError(f'{logical_name}:{expr.linenumber}: {exc.msg}') from exc
         script.assign_names(stmts, logical_name)

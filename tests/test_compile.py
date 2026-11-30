@@ -72,6 +72,14 @@ class CompileTests(unittest.TestCase):
                 self.assertRegex(result['error'], r'line [12]|:[12]:')
                 self.assertFalse(path.with_suffix('.rpyc').exists())
 
+    def test_duplicate_labels_and_newer_python_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'bad.rpy'
+            for source in ('label x:\n    return\nlabel x:\n    return\n',
+                           'label start:\n    python:\n        match 1:\n            case 1: pass\n'):
+                path.write_text(source)
+                self.assertFalse(json.loads(bridge.compile_file(str(path)))['ok'])
+
     def test_unsupported_and_version_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / 'bad.rpy'

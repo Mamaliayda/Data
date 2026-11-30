@@ -1,4 +1,4 @@
-"""Serial, JSON-only bridge. Never execute game code or import the real Ren'Py engine."""
+"""Serial JSON bridge. Never execute game code; compilation uses the parser subset only."""
 import json
 import sys
 from pathlib import Path

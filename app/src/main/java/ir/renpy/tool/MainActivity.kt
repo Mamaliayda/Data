@@ -151,7 +151,8 @@ class MainActivity : ComponentActivity() {
                         item { Text("دربارهٔ مبدل", style = MaterialTheme.typography.titleLarge) }
                         item { Text("فقط برای بازی‌های خودت یا پروژه‌هایی که اجازه‌ی تغییرشان را داری (مود، ترجمه، بازیابی سورس) استفاده کن.") }
                         item { Text("unrpyc v2.0.3 — MIT License\n© 2012–2024 Yuri K. Schlesner, CensoredUsername, Jackmcbarn\nhttps://github.com/CensoredUsername/unrpyc\nپشتیبانی اعلام‌شده: Ren’Py 6.18 تا 8.x؛ تضمین همهٔ فایل‌ها نیست.") }
-                        item { Text("کامپایل: زیرمجموعهٔ Ren’Py 8.3.7 — © 2004–2025 Tom Rothamel — MIT. Python future — MIT.") }
+                        item { Text("کامپایل: زیرمجموعهٔ Ren’Py 8.3.7 — © 2004–2025 Tom Rothamel — MIT. Python future — MIT — Ed Schofield و همکاران.") }
+                        item { SelectionContainer { Text(remember { assets.open("Future-LICENSE.txt").bufferedReader().use { it.readText() } }, style = MaterialTheme.typography.bodySmall) } }
                         item { SelectionContainer { Text(remember { assets.open("python/renpy_compile/LICENSE").bufferedReader().use { it.readText() } }, style = MaterialTheme.typography.bodySmall) } }
                         item { SelectionContainer { Text(remember { assets.open("python/unrpyc/LICENSE").bufferedReader().use { it.readText() } }, style = MaterialTheme.typography.bodySmall) } }
                     }
