@@ -24,16 +24,19 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.10'
-      - name: Diagnose previous setup failure
-        if: github.event_name == 'push'
+      - name: Relay previous failure diagnostics
         uses: actions/github-script@v7
         with:
           script: |
-            const response = await github.rest.actions.downloadJobLogsForWorkflowRun({owner: context.repo.owner, repo: context.repo.repo, job_id: 141770214174});
-            const text = typeof response.data === 'string' ? response.data : Buffer.from(response.data).toString();
-            const lines = text.split('\n');
-            const start = lines.findIndex(x => x.includes('Run android-actions/setup-android'));
-            core.notice(lines.slice(start, start + 100).join('\n'));
+            const runs = await github.rest.actions.listWorkflowRuns({owner: context.repo.owner, repo: context.repo.repo, workflow_id: 'build.yml', branch: context.ref.replace('refs/heads/', ''), status: 'failure', per_page: 1});
+            if (!runs.data.workflow_runs.length) return;
+            const jobs = await github.rest.actions.listJobsForWorkflowRun({owner: context.repo.owner, repo: context.repo.repo, run_id: runs.data.workflow_runs[0].id});
+            for (const job of jobs.data.jobs.filter(j => j.conclusion === 'failure')) {
+              const response = await github.rest.actions.downloadJobLogsForWorkflowRun({owner: context.repo.owner, repo: context.repo.repo, job_id: job.id});
+              const text = typeof response.data === 'string' ? response.data : Buffer.from(response.data).toString();
+              const lines = text.split('\n').filter(x => !x.includes('Fetch remote repository') && !x.includes('Loading local repository') && !x.includes('Relay previous failure'));
+              core.notice('Previous job ' + job.id + '\n' + lines.slice(-110).join('\n'));
+            }
       - uses: android-actions/setup-android@v3
       - uses: gradle/actions/setup-gradle@v4
       - name: Python bridge and real RenPy fixtures
