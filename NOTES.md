@@ -86,3 +86,14 @@ APK شامل کامپایل: https://github.com/Mamaliayda/Data/actions/runs/464
 پیام‌های add/button/frame و `$ rows` به ثبت‌نشدن Screen Language مربوط‌اند، نه به نبود تصاویر. در نسخهٔ قبلی تعریف screen عمداً پشتیبانی نمی‌شد، ولی قبل از بررسی node به parser ناقص می‌رسید و پیام نامفهوم می‌داد. سورس کامل فایل کاربر در دسترس نیست؛ فقط قطعات گزارش‌شده قابل بازتولیدند.
 
 برای گسترش واقعی، ماژول‌های اصلی `sl2/sldisplayables.py` و `sl2/slproperties.py` نسخه 8.3.7 و فراخوانی `slparser.init()` لازم‌اند. callableهای نمایش در AST باید با نام canonical موتور pickle شوند (نه کلاس _Dummy محلی کامپایلر). پذیرش اصلاح: نمونهٔ رگرسیون add/button/frame/inline Python همراه for/use، SDK واقعی که screen را از RPYC بدون سورس نمایش/اجرا کند، و تست Chaquopy. صرف رفع خطای parse کافی نیست.
+
+
+### نتیجهٔ رفع اشکال screen
+اصلاح در commit c2f79f9 پیاده شد؛ run https://github.com/Mamaliayda/Data/actions/runs/46407748906 کاملاً سبز است (build/emulator/diagnostics).
+۱۱ تست Python و دو JVM موفق؛ screen نمونه با SDK واقعی و بدون سورس اجرا/رندر شد و Return(rows) مقدار ۲ را برگرداند، بدون تغییر RPYC توسط SDK. پنج تست instrumentation روی API 30 / x86_64 از جمله کامپایل/بازخوانی screen موفق بودند. تست‌ها ثابت می‌کنند هیچ reference به renpy_compile/_Dummy در pickle screen نیست و Python داخل screen هنگام کامپایل اجرا نمی‌شود؛ خطای نحو و child ناشناخته همچنان رد می‌شوند.
+
+APK جدید: https://github.com/Mamaliayda/Data/actions/runs/46407748906/artifacts/15373392203
+گزارش SDK/build: https://github.com/Mamaliayda/Data/actions/runs/46407748906/artifacts/15373686597
+گزارش emulator: https://github.com/Mamaliayda/Data/actions/runs/46407748906/artifacts/15372917719
+
+محدودیت تاریخی «تعریف screen پشتیبانی نمی‌شود» در نسخهٔ قبلی اکنون برای SL2 استاندارد برطرف شده؛ style مستقل و ثبت SL سفارشی/دستورهای بازی هنوز اضافه نشده‌اند. فایل کامل x-menus.rpy ارائه نشده و تأیید کل آن فایل ادعا نمی‌شود؛ fixture فقط بازتولید قطعات گزارش‌شده است.

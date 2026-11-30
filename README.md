@@ -4,7 +4,7 @@
 
 **وضعیت جدید: دیکامپایل و کامپایل آزمایشی Ren’Py 8.3.7، آزمون اجرای خروجی با SDK اصلی و تست Chaquopy روی امولاتور سبز هستند. تست کامل مسیرهای SAF و رابط کاربری هنوز انجام نشده است.**
 
-**آخرین APK شامل کامپایل:** [دانلود app-debug](https://github.com/Mamaliayda/Data/actions/runs/46403060155/artifacts/15370072943) · [run سبز همراه امولاتور](https://github.com/Mamaliayda/Data/actions/runs/46403060155). لینک‌های قدیمی پایین صفحه مربوط به تاریخچهٔ نسخهٔ فقط دیکامپایل هستند.
+**آخرین APK با پشتیبانی screen:** [دانلود app-debug](https://github.com/Mamaliayda/Data/actions/runs/46407748906/artifacts/15373392203) · [run سبز همراه SDK و امولاتور](https://github.com/Mamaliayda/Data/actions/runs/46407748906). لینک‌های قدیمی پایین صفحه تاریخچهٔ نسخه‌های پیشین‌اند.
 
 ## ساخت
 
@@ -46,7 +46,7 @@ Chaquopy 17.2.0، Python 3.10، AGP 8.7.3 و Gradle 8.9 تنظیم شده‌ان
 python3 -m unittest discover -s tests -v
 ```
 
-اکنون ۹ تست روی CPython محلی و Python 3.10 در CI موفق‌اند: چهار تست دیکامپایل (شامل دو نمونهٔ واقعی 8.2 و رگرسیون sem_open) و پنج تست کامپایل/امنیت/نحو. دو تست JVM و چهار تست instrumentation نیز در اجرای جدید موفق‌اند. این تست‌ها جای اجرای Chaquopy روی اندروید را نمی‌گیرند. تست instrumentation قرارداد JSON، ورودی خراب و دو نمونهٔ واقعی Ren’Py در `app/src/androidTest` قرار دارد. نتیجهٔ اجرای Android در بخش CI ثبت می‌شود.
+مجموع تست‌های Python با رگرسیون screen اکنون ۱۱ است: چهار تست دیکامپایل و هفت تست کامپایل/امنیت/نحو. تست‌های JVM و instrumentation جداگانه در CI اجرا می‌شوند؛ لینک نتیجهٔ هر نسخه پایین آمده است. این تست‌ها جای اجرای Chaquopy روی اندروید را نمی‌گیرند. تست instrumentation قرارداد JSON، ورودی خراب و دو نمونهٔ واقعی Ren’Py در `app/src/androidTest` قرار دارد. نتیجهٔ اجرای Android در بخش CI ثبت می‌شود.
 
 ## مشکلات رایج
 
@@ -98,8 +98,8 @@ Artifactها دائمی نیستند و تابع retention مخزنند؛ اگر
 
 - **تنها هدف: Ren’Py 8.3.7.25031702.** هدف ۷ یا سایر نسخه‌های ۸ عرضه نمی‌شود؛ عوض‌کردن pickle protocol برای سازگاری کافی نیست.
 - parser/lexer/AST و translation restructuring واقعی از سورس MIT همین نسخه همراه برنامه هستند؛ رابط گرافیک/صدا با stubهای غیرقابل اجرا جایگزین شده‌اند. هیچ SDK یا دانلودی هنگام کار اپ لازم نیست. `future==1.0.0` هنگام ساخت در APK بسته‌بندی می‌شود.
-- پشتیبانی فعلی: define/default، label/dialogue، menu، if/while، jump/call/return، Python معمولی، image/transform/ATL، scene/show/hide/with و دستورات استاندارد ثبت‌شدهٔ music/sound/window/pause/show-call-hide screen. ارجاع به screen موجود در بازی با تعریف screen در سورس متفاوت است.
-- **پشتیبانی‌نشده:** تعریف screen و style، layeredimage، testcase، python early و دستورهای سفارشی که نیاز به اجرای کد ثبت‌کنندهٔ بازی دارند. این‌ها یا نحو نامعتبر با خطای صریح رد می‌شوند؛ هیچ خروجی موفق ساختگی نوشته نمی‌شود.
+- پشتیبانی فعلی: define/default، label/dialogue، menu، if/while، jump/call/return، Python معمولی، image/transform/ATL، scene/show/hide/with و دستورات استاندارد ثبت‌شدهٔ music/sound/window/pause/show-call-hide screen. تعریف screen استاندارد SL2 نیز اکنون فعال است: add/button/frame، متن، containerها، if/for/use، Python داخل screen، propertyها و prefixهای استاندارد سبک از parser اصلی ثبت می‌شوند.
+- **پشتیبانی‌نشده:** تعریف style مستقل، layeredimage، testcase، python early و دستورهای سفارشی که نیاز به اجرای کد ثبت‌کنندهٔ بازی دارند. این‌ها یا نحو نامعتبر با خطای صریح رد می‌شوند؛ هیچ خروجی موفق ساختگی نوشته نمی‌شود.
 - هدف بررسی نحوی Python، دستور زبان 3.9 سازگار با SDK 8.3.7 است؛ Python ورودی هیچ‌وقت در کامپایلر اجرا نمی‌شود. صحت منطقی، وجود فایل‌های صوتی/تصویری یا labelهای فایل‌های دیگر، lint کل بازی و اجرای نهایی بازی در اپ بررسی نمی‌شوند.
 - حداکثر سورس هر فایل ۲ MiB؛ خروجی RPYC2 با slotهای ۱ و ۲، pickle protocol 2 و digest سورس نوشته می‌شود. در شکست کامپایل خروجی قبلی حذف نمی‌شود. منابع `.rpyc` را ابتدا در کپی پروژه و با SDK هدف امتحان کنید.
 - کتابخانه‌های renpy جعلی unrpyc و parser واقعی هنگام فراخوانی سریال به‌صورت جداگانه فعال و سپس بازگردانده می‌شوند؛ تست رفت‌وبرگشت چندباره برای پیشگیری از تداخل نام‌ها وجود دارد.
@@ -120,4 +120,22 @@ CI علاوه بر این SDK اصلی 8.3.7 را دانلود می‌کند، �
 - [گزارش‌ها و اجرای SDK](https://github.com/Mamaliayda/Data/actions/runs/46403060155/artifacts/15371776268)
 - [تست Android و logcat](https://github.com/Mamaliayda/Data/actions/runs/46403060155/artifacts/15370093273)
 
-این نتیجه مربوط به زیرمجموعهٔ مستندشده است، نه پشتیبانی همهٔ دستورات یا نسخه‌ها. به‌خصوص screen/layeredimage/python early و Ren’Py 7 فعال نیستند.
+این نتیجه مربوط به زیرمجموعهٔ مستندشده است، نه پشتیبانی همهٔ دستورات یا نسخه‌ها. در آن اجرای قدیمی screen فعال نبود؛ اصلاح Screen Language در بخش جدید پایین ثبت شده است. layeredimage/python early و Ren’Py 7 همچنان فعال نیستند.
+
+## اصلاح خطای Screen Language در x-menus.rpy
+
+خطای `'add'/'button'/'frame' is not a ... valid child` و خطای `$ rows = ...` از parser ناقص نسخهٔ اولیه بود: آن نسخه تعریف screen را پشتیبانی نمی‌کرد، نه اینکه تصاویر یا این دستورها نادرست باشند. اکنون ماژول‌های اصلی `slproperties` و `sldisplayables` همراه `slparser.init()` ثبت می‌شوند. ارجاع displayableها با نام واقعی ماژول/تابع موتور pickle می‌شود؛ کلاس‌های موقت کامپایلر در خروجی قرار نمی‌گیرند.
+
+فایل `tests/fixtures/screen-menus.rpy` نمونهٔ بازتولید قطعات گزارش‌شده است، **نه فایل کامل کاربر**. شامل add تصویر و EXTRAS_BG، button/frame، grid، for، use، propertyهای سبک و `$ rows = max(1, (len(items) + 6) // 7)` است.
+
+[اجرای سبز اصلاح screen: 46407748906](https://github.com/Mamaliayda/Data/actions/runs/46407748906)، commit `c2f79f9`:
+- ۱۱ تست Python، دو تست JVM و assembleDebug موفق.
+- SDK اصلی، RPYC screen را بدون وجود سورس اجرا کرد؛ screen نمایش داده شد و timer از طریق Return مقدار rows=2 را برگرداند. hash فایل تغییری نکرد.
+- پنج تست instrumentation API 30 / x86_64 موفق، از جمله کامپایل و دیکامپایل نمونهٔ screen با Chaquopy.
+- [APK اصلاح‌شده](https://github.com/Mamaliayda/Data/actions/runs/46407748906/artifacts/15373392203)
+- [گزارش build و اجرای SDK](https://github.com/Mamaliayda/Data/actions/runs/46407748906/artifacts/15373686597)
+- [گزارش اندروید و logcat](https://github.com/Mamaliayda/Data/actions/runs/46407748906/artifacts/15372917719)
+
+آزمایش کل x-menus.rpy بدون دریافت خود فایل ممکن نبوده است. وابستگی‌های بازی، تعریف style مستقل، SL سفارشی، layeredimage و هدف‌های غیر از 8.3.7 همچنان خارج از دامنه‌اند. نبود تصاویر در زمان اجرای بازی باید جداگانه رفع شود؛ کامپایل فایل‌های تصویر را بسته‌بندی نمی‌کند.
+
+اگر نصب APK debug جدید با خطای تداخل امضا متوقف شد، نسخهٔ قبلی debug را حذف و دوباره نصب کنید؛ runnerهای مختلف ممکن است کلید debug متفاوت داشته باشند. حذف اپ تنظیمات و مجوزهای SAF را پاک می‌کند؛ خروجی‌های پوشهٔ انتخابی را پیش از حذف محفوظ نگه دارید.
