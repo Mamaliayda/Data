@@ -48,3 +48,21 @@ APK: https://github.com/Mamaliayda/Data/actions/runs/46399648125/artifacts/15367
 گزارش امولاتور/logcat: https://github.com/Mamaliayda/Data/actions/runs/46399648125/artifacts/15368464541
 
 API 34، ARM64 روی دستگاه فیزیکی، مسیر تعاملی SAF/ZIP، اعلان و سرویس طولانی، RTL و اشتراک هنوز با تست end-to-end تأیید نشده‌اند. کامپایل همچنان به‌زودی است؛ تصمیم امکان‌سنجی تغییر نکرده است.
+
+## بررسی rpycdec برای درخواست کامپایل
+
+مخزن `cnfatal/rpycdec` در commit `3be3068c4ff1c321027a90763bf3b2a7b2a738ac` بررسی شد:
+- README و `src/rpycdec/cli.py` ابزار را برای دیکامپایل/بازرسی rpyc معرفی می‌کنند؛ دستور کامپایل سورس rpy ندارد.
+- `tests/test_roundtrip.py` برای compile و recompile به `tests/renpy_sdk.py::compile_game` متکی است. این تابع با subprocess، مفسر SDK و `renpy.py <game> compile` را اجرا می‌کند، نه کامپایلر داخلی rpycdec.
+- وجود pack برای RPA معادل کامپایل سورس به AST/RPYC نیست. پکیج‌های جایگزین renpy/store برای بازسازی اشیای pickle هستند، نه parser کامپایل.
+
+بنابراین استفاده از این پروژه به‌تنهایی مشکل کامپایل آفلاین در Chaquopy را حل نمی‌کند؛ قابلیت آماده یا خروجی ساختگی اضافه نشد. اگر مقصود کاربر پروژهٔ دیگری با همین نام است باید لینک دقیق دریافت شود. ادامهٔ کامپایل آفلاین همچنان نیازمند مسیر parser اصلی Ren’Py و اعتبارسنجی واقعی خروجی است.
+
+مراجع:
+- https://github.com/cnfatal/rpycdec/blob/3be3068c4ff1c321027a90763bf3b2a7b2a738ac/README.md
+- https://github.com/cnfatal/rpycdec/blob/3be3068c4ff1c321027a90763bf3b2a7b2a738ac/tests/renpy_sdk.py
+
+## ادامه تحقیق کامپایل: تصمیم پیاده‌سازی محدود
+PoC جدید، parser واقعی 8.3.7 را همراه ثبت دقیق دستورهای استاندارد از بلوک‌های **مورد اعتماد bundled** `000statements.rpy` و `000window.rpy` بالا آورد. نمونهٔ شامل define/dialogue/menu/Python/window/music به RPYC2 دو slot تبدیل و با unrpyc بازخوانی شد. این هنوز جای اعتبارسنجی SDK را نمی‌گیرد.
+
+مسیر الف انتخاب می‌شود: کامپایل آزمایشی تنها برای Ren’Py 8.3.7، بدون ادعای سازگاری Ren’Py 7 یا همه نسخه‌های 8. screen language، layeredimage، testcase و python early/دستور سفارشی فعلاً با خطای صریح رد می‌شوند. هیچ Python ورودی کاربر اجرا نمی‌شود؛ فقط syntax آن بررسی می‌شود. ثبت دستورهای common از منابع ثابت و دارای مجوز Ren’Py است. namespace موتور واقعی از renpy جعلی unrpyc هنگام تبدیل سریال جدا/بازگردانی می‌شود. اعتبارسنجی خروجی با SDK در CI و اجرای کامپایل روی Chaquopy جزو شرط پذیرش است.

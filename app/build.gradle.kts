@@ -18,7 +18,11 @@ android {
     kotlinOptions { jvmTarget = "17" }
 }
 chaquopy {
-    defaultConfig { version = "3.10" }
+    defaultConfig {
+        version = "3.10"
+        pip { install("future==1.0.0") }
+        extractPackages("renpy_compile")
+    }
     sourceSets { getByName("main") { srcDir("src/main/assets/python") } }
 }
 dependencies {

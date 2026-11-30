@@ -8,8 +8,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import org.json.JSONObject
 
 data class Options(val overwrite: Boolean = false, val harder: Boolean = false, val translations: Boolean = true, val initOffset: Boolean = true)
-data class Job(val inputs: List<Uri>, val tree: Boolean, val output: Uri, val options: Options)
-data class ResultFile(val name: String, val path: String)
+data class Job(val inputs: List<Uri>, val tree: Boolean, val output: Uri, val options: Options, val compile: Boolean = false)
+data class ResultFile(val name: String, val path: String, val compiled: Boolean = false)
 data class Progress(val running: Boolean = false, val done: Int = 0, val total: Int = 0, val success: Int = 0, val failed: Int = 0, val skipped: Int = 0, val log: List<String> = emptyList(), val results: List<ResultFile> = emptyList())
 object JobState {
     private val mutable = MutableStateFlow(Progress())

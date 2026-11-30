@@ -39,6 +39,25 @@ class BridgeTest {
             } finally { source.delete(); output.delete() }
         }
     }
+    @Test fun compileDecompileSwitchOnAndroid() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        if (!Python.isStarted()) Python.start(AndroidPlatform(context))
+        val bridge = Python.getInstance().getModule("bridge")
+        val source = File(context.cacheDir, "compile-test.rpy")
+        val compiled = File(context.cacheDir, "compile-test.rpyc")
+        try {
+            repeat(2) {
+                source.writeText("define e = Character(\"E\")\nlabel start:\n    window show\n    e \"Hello\"\n    return\n")
+                val result = BridgeResult.parse(bridge.callAttr("compile_file", source.absolutePath).toString())
+                assertTrue(result.error, result.ok)
+                val decoded = BridgeResult.parse(bridge.callAttr("convert", compiled.absolutePath).toString())
+                assertTrue(decoded.error, decoded.ok)
+                assertTrue(source.readText().contains("label start:"))
+            }
+            source.writeText("label broken\n")
+            assertFalse(BridgeResult.parse(bridge.callAttr("compile_file", source.absolutePath).toString()).ok)
+        } finally { source.delete(); compiled.delete() }
+    }
     @Test fun bridgeJsonContract() {
         val result = BridgeResult.parse("""{"ok":true,"output":"/tmp/a.rpy","log":"آزمایش","error":""}""")
         assertTrue(result.ok)

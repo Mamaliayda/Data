@@ -47,6 +47,7 @@ class MainActivity : ComponentActivity() {
         val state by vm.progress.collectAsStateWithLifecycle()
         val uiScope = rememberCoroutineScope()
         var page by remember { mutableStateOf("خانه") }
+        var compileMode by remember { mutableStateOf(false) }
         var inputCount by remember { mutableIntStateOf(vm.inputs.size) }
         var outputText by remember { mutableStateOf(vm.output?.toString().orEmpty()) }
         var error by remember { mutableStateOf("") }
@@ -68,7 +69,7 @@ class MainActivity : ComponentActivity() {
         val output = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
             if (uri != null) { persist(uri); vm.output = uri; outputText = uri.toString() }
         }
-        val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { uri ->
+        val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
             val source = saving
             if (uri != null && source != null) uiScope.launch {
                 val saved = withContext(Dispatchers.IO) { runCatching {
@@ -81,7 +82,7 @@ class MainActivity : ComponentActivity() {
             previewText = ""
             preview?.let { file ->
                 previewText = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                    runCatching { File(file.path).reader().use { reader -> val chars = CharArray(100000); val n = reader.read(chars); if (n > 0) String(chars, 0, n) else "" } }.getOrDefault("خواندن پیش‌نمایش ناموفق")
+                    if (file.compiled) "فایل باینری RPYC2 است؛ آن را در پروژهٔ Ren’Py 8.3.7 آزمایش کنید. پیش‌نمایش متنی ندارد." else runCatching { File(file.path).reader().use { reader -> val chars = CharArray(100000); val n = reader.read(chars); if (n > 0) String(chars, 0, n) else "" } }.getOrDefault("خواندن پیش‌نمایش ناموفق")
                 }
             }
         }
@@ -97,8 +98,13 @@ class MainActivity : ComponentActivity() {
                 when (page) {
                     "خانه" -> {
                         item { Card(Modifier.fillMaxWidth()) { Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Text("دیکامپایل", style = MaterialTheme.typography.headlineSmall)
-                            Text("فایل کامپایل‌شده ‎.rpyc → سورس ‎.rpy")
+                            Text(if (compileMode) "کامپایل آزمایشی" else "دیکامپایل", style = MaterialTheme.typography.headlineSmall)
+                            Row {
+                                TextButton(enabled = !state.running, onClick = { compileMode = false }) { Text("دیکامپایل") }
+                                TextButton(enabled = !state.running, onClick = { compileMode = true }) { Text("کامپایل") }
+                            }
+                            Text(if (compileMode) "سورس ‎.rpy → فایل ‎.rpyc • هدف فقط Ren’Py 8.3.7" else "فایل کامپایل‌شده ‎.rpyc → سورس ‎.rpy")
+                            if (compileMode) Text("syntax check خودکار پیش از ذخیره. نسخهٔ ۷ و screen/layeredimage/python early پشتیبانی نمی‌شوند. حداکثر سورس ۲ مگابایت.")
                             Text("فقط فایل‌های مجاز خود را انتخاب کنید. حداکثر ۳۲ مگابایت برای هر فایل.")
                             Button(enabled = !state.running, onClick = { files.launch(arrayOf("*/*")) }) { Text("انتخاب فایل‌ها یا ZIP") }
                             OutlinedButton(enabled = !state.running, onClick = { folder.launch(null) }) { Text("انتخاب پوشهٔ ورودی (بازگشتی)") }
@@ -109,16 +115,17 @@ class MainActivity : ComponentActivity() {
                                 runCatching {
                                     if (vm.tree && vm.inputs.first() == vm.output) kotlin.error("پوشهٔ ورودی و خروجی باید متفاوت باشند")
                                     if (Build.VERSION.SDK_INT >= 33) permissions.launch(Manifest.permission.POST_NOTIFICATIONS)
-                                    ConversionService.start(this@MainActivity, Job(vm.inputs, vm.tree, vm.output!!, Options(overwrite, harder, tl, offset)))
+                                    ConversionService.start(this@MainActivity, Job(vm.inputs, vm.tree, vm.output!!, Options(overwrite, harder, tl, offset), compileMode))
                                     page = "پردازش"
                                 }.onFailure { error = it.message.orEmpty() }
-                            }) { Text("شروع دیکامپایل") }
+                            }) { Text(if (compileMode) "بررسی نحو و کامپایل" else "شروع دیکامپایل") }
                         } } }
                         item { Card(Modifier.fillMaxWidth()) { Column(Modifier.padding(20.dp)) {
-                            Text("کامپایل • به‌زودی", style = MaterialTheme.typography.headlineSmall)
+                            Text("کامپایل • آزمایشی", style = MaterialTheme.typography.headlineSmall)
                             Spacer(Modifier.height(8.dp))
                             Text("سورس ‎.rpy → فایل ‎.rpyc")
-                            Text("parser اصلی به ثبت دستورهای داخلی و بخش‌هایی از زمان اجرای Ren’Py وابسته است. خروجی معتبر برای نسخه‌های ۷ و ۸ هنوز تأیید نشده؛ این نسخه کامپایل نمی‌کند.")
+                            Text("parser اصلی Ren’Py 8.3.7 برای دیالوگ، label، menu، شرط/حلقه، Python، تصویر/ATL و دستورات استاندارد صدا و window. فقط هدف 8.3.7؛ سازگاری سایر نسخه‌ها تضمین نمی‌شود.")
+                            Button(enabled = !state.running, onClick = { compileMode = true }) { Text("انتخاب حالت کامپایل") }
                         } } }
                     }
                     "پردازش" -> {
@@ -128,7 +135,7 @@ class MainActivity : ComponentActivity() {
                             Text("${state.done} از ${state.total} • موفق ${state.success} • ناموفق ${state.failed} • ردشده ${state.skipped}")
                             Text("نتیجه‌ها در پوشهٔ انتخابی ذخیره می‌شوند. پیش‌نمایش موقت تا اجرای بعدی موجود است.")
                         }
-                        items(state.results) { result -> OutlinedButton(onClick = { preview = result }) { Text("پیش‌نمایش: ${result.name}") } }
+                        items(state.results) { result -> OutlinedButton(onClick = { preview = result }) { Text("${if (result.compiled) "دریافت خروجی" else "پیش‌نمایش"}: ${result.name}") } }
                         item { Text("گزارش زنده", style = MaterialTheme.typography.titleMedium) }
                         items(state.log) { line -> SelectionContainer { Text(line, style = MaterialTheme.typography.bodySmall) } }
                     }
@@ -144,6 +151,8 @@ class MainActivity : ComponentActivity() {
                         item { Text("دربارهٔ مبدل", style = MaterialTheme.typography.titleLarge) }
                         item { Text("فقط برای بازی‌های خودت یا پروژه‌هایی که اجازه‌ی تغییرشان را داری (مود، ترجمه، بازیابی سورس) استفاده کن.") }
                         item { Text("unrpyc v2.0.3 — MIT License\n© 2012–2024 Yuri K. Schlesner, CensoredUsername, Jackmcbarn\nhttps://github.com/CensoredUsername/unrpyc\nپشتیبانی اعلام‌شده: Ren’Py 6.18 تا 8.x؛ تضمین همهٔ فایل‌ها نیست.") }
+                        item { Text("کامپایل: زیرمجموعهٔ Ren’Py 8.3.7 — © 2004–2025 Tom Rothamel — MIT. Python future — MIT.") }
+                        item { SelectionContainer { Text(remember { assets.open("python/renpy_compile/LICENSE").bufferedReader().use { it.readText() } }, style = MaterialTheme.typography.bodySmall) } }
                         item { SelectionContainer { Text(remember { assets.open("python/unrpyc/LICENSE").bufferedReader().use { it.readText() } }, style = MaterialTheme.typography.bodySmall) } }
                     }
                 }
@@ -159,7 +168,7 @@ class MainActivity : ComponentActivity() {
         }, confirmButton = { TextButton(onClick = {
             runCatching {
                 val uri = FileProvider.getUriForFile(this, "$packageName.files", File(preview!!.path))
-                startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), "اشتراک‌گذاری"))
+                startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType(if (preview!!.compiled) "application/octet-stream" else "text/plain").putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), "اشتراک‌گذاری"))
             }.onFailure { error = it.message.orEmpty() }
         }) { Text("اشتراک") } }, dismissButton = { Row {
             TextButton(onClick = { saving = preview; save.launch(preview!!.name.substringAfterLast('/')) }) { Text("ذخیره") }
