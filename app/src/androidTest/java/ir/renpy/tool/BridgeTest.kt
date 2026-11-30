@@ -22,6 +22,23 @@ class BridgeTest {
             assertTrue(result.error.isNotBlank())
         } finally { file.delete() }
     }
+    @Test fun realRenPyFixturesDecompileOnAndroid() {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val context = instrumentation.targetContext
+        if (!Python.isStarted()) Python.start(AndroidPlatform(context))
+        for (name in listOf("question", "tutorial")) {
+            val source = File(context.cacheDir, "$name.rpyc")
+            val output = File(context.cacheDir, "$name.rpy")
+            try {
+                instrumentation.context.assets.open("$name.rpyc").use { input ->
+                    source.outputStream().use { input.copyTo(it) }
+                }
+                val result = BridgeResult.parse(Python.getInstance().getModule("bridge").callAttr("convert", source.absolutePath).toString())
+                assertTrue(result.error, result.ok)
+                assertTrue(output.readText().contains("label "))
+            } finally { source.delete(); output.delete() }
+        }
+    }
     @Test fun bridgeJsonContract() {
         val result = BridgeResult.parse("""{"ok":true,"output":"/tmp/a.rpy","log":"آزمایش","error":""}""")
         assertTrue(result.ok)
