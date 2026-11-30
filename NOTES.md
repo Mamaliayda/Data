@@ -10,7 +10,7 @@ Chaquopy 17.2.0 با Python 3.10 و minSdk 26 سازگار است. unrpyc واب
 
 ب: RPYC2 شامل magic ده‌بایتی RENPY RPC2، جدول slotهای III، pickle فشرده zlib و digest سورس است. نوشتن container ساده است اما ساخت AST سازگار، نام‌گذاری، translation restructuring، screen language و تفاوت Python 2/3 با parser اختصاصی پروژه‌ای بزرگ و شکننده است. یک pickle با هدر درست را خروجی معتبر نمی‌نامیم.
 
-ج (تصمیم انتشار فعلی): کامپایل به فاز ۲ منتقل می‌شود، با برچسب «به‌زودی» و دلیل روشن. مسیر الف نامزد ادامه تحقیق است، نه قابلیت تأییدشده. انتخاب هدف 7/8 و syntax check کامپایل تا اثبات اعتبار خروجی عرضه نمی‌شود.
+ج (تصمیم تاریخی نسخهٔ اولیه): کامپایل به فاز ۲ منتقل می‌شود، با برچسب «به‌زودی» و دلیل روشن. مسیر الف نامزد ادامه تحقیق است، نه قابلیت تأییدشده. انتخاب هدف 7/8 و syntax check کامپایل تا اثبات اعتبار خروجی عرضه نمی‌شود.
 
 ## محیط ساخت
 محیط sandbox فاقد Java، Android SDK و Gradle است. دسترسی به Google Maven، Maven Central، Gradle distributions و chaquo.com مسدود است؛ تنها دامنه‌های مجاز GitHub، npm و PyPI هستند. بنابراین ساخت APK یا تست دستگاه را بدون اجرای واقعی گزارش نخواهیم کرد. ساخت استاندارد نیازمند JDK 17، SDK 34، Python 3.10 و دسترسی به مخازن Gradle است.
@@ -66,3 +66,18 @@ API 34، ARM64 روی دستگاه فیزیکی، مسیر تعاملی SAF/ZIP�
 PoC جدید، parser واقعی 8.3.7 را همراه ثبت دقیق دستورهای استاندارد از بلوک‌های **مورد اعتماد bundled** `000statements.rpy` و `000window.rpy` بالا آورد. نمونهٔ شامل define/dialogue/menu/Python/window/music به RPYC2 دو slot تبدیل و با unrpyc بازخوانی شد. این هنوز جای اعتبارسنجی SDK را نمی‌گیرد.
 
 مسیر الف انتخاب می‌شود: کامپایل آزمایشی تنها برای Ren’Py 8.3.7، بدون ادعای سازگاری Ren’Py 7 یا همه نسخه‌های 8. screen language، layeredimage، testcase و python early/دستور سفارشی فعلاً با خطای صریح رد می‌شوند. هیچ Python ورودی کاربر اجرا نمی‌شود؛ فقط syntax آن بررسی می‌شود. ثبت دستورهای common از منابع ثابت و دارای مجوز Ren’Py است. namespace موتور واقعی از renpy جعلی unrpyc هنگام تبدیل سریال جدا/بازگردانی می‌شود. اعتبارسنجی خروجی با SDK در CI و اجرای کامپایل روی Chaquopy جزو شرط پذیرش است.
+
+
+## نتیجهٔ نهایی پیاده‌سازی کامپایل محدود
+برخلاف نسخهٔ اولیه، مسیر الف اکنون برای زیرمجموعهٔ مستندشده عملی و آزمایش شده است. parser نسخه 8.3.7 vendored، جدول اسامی ATL و ثبت دو common module مورد اعتماد اضافه شد. screen/style/layeredimage/testcase/python early و دستورهای سفارشی رد می‌شوند. هدف ۷ عرضه نشده است. Python فقط با grammar 3.9 بررسی و هرگز توسط کامپایلر اجرا نمی‌شود. SyntaxError با شماره خط، label تکراری و خطاهای deferred رد می‌شوند. خطا خروجی قبلی را حذف نمی‌کند. هر دو موتور یک قفل سریال و namespace جداشونده دارند.
+
+Run سبز نهاییِ کد کامپایل: https://github.com/Mamaliayda/Data/actions/runs/46403060155 (commit a3c165f).
+- ۹ تست Python، دو تست JVM و assembleDebug موفق.
+- SDK رسمی 8.3.7 فایل تولیدی برنامه را پس از حذف سورس اجرا کرد: call/if/while/Python و دیالوگ بدون تعامل، بارگذاری ATL و ساخت marker موفق؛ hash فایل توسط SDK تغییر نکرد. این صرفاً تست container یا بازخوانی با decompiler نیست.
+- چهار تست instrumentation روی API 30 / x86_64 موفق، از جمله کامپایل→دیکامپایل دو بار در یک VM، صحت خروجی و پاسخ خطای نحو. نصب/بازشدن اپ، PID و بررسی fatal crash نیز موفق.
+
+APK شامل کامپایل: https://github.com/Mamaliayda/Data/actions/runs/46403060155/artifacts/15370072943
+گزارش build/SDK: https://github.com/Mamaliayda/Data/actions/runs/46403060155/artifacts/15371776268
+گزارش امولاتور: https://github.com/Mamaliayda/Data/actions/runs/46403060155/artifacts/15370093273
+
+محدودیت‌های تأییدنشده همچنان پابرجاست: گوشی ARM64 واقعی، API 34، آزمون تعاملی SAF/ZIP و همهٔ ترکیب‌های دستورهای Ren’Py. کامپایل آزمایشی است و lint/اجرای کل بازی یا صحت وابستگی‌ها را تضمین نمی‌کند. rpycdec در این مسیر کامپایل استفاده نشده است.

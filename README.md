@@ -2,7 +2,9 @@
 
 پروژه Kotlin / Compose Material 3، minSdk 26 و targetSdk 34. رابط فارسی RTL با فونت Vazirmatn. تبدیل واقعی توسط unrpyc v2.0.3، کپی‌شده در `app/src/main/assets/python/unrpyc` از commit `3ae8334` انجام می‌شود. مجوز اصلی بدون تغییر نگه داشته شده است. برنامه مجوز اینترنت ندارد.
 
-**وضعیت: ساخت APK و تست‌های Python/JVM در GitHub Actions موفق شده‌اند. تست کامل مسیرهای SAF و رابط کاربری هنوز انجام نشده است.**
+**وضعیت جدید: دیکامپایل و کامپایل آزمایشی Ren’Py 8.3.7، آزمون اجرای خروجی با SDK اصلی و تست Chaquopy روی امولاتور سبز هستند. تست کامل مسیرهای SAF و رابط کاربری هنوز انجام نشده است.**
+
+**آخرین APK شامل کامپایل:** [دانلود app-debug](https://github.com/Mamaliayda/Data/actions/runs/46403060155/artifacts/15370072943) · [run سبز همراه امولاتور](https://github.com/Mamaliayda/Data/actions/runs/46403060155). لینک‌های قدیمی پایین صفحه مربوط به تاریخچهٔ نسخهٔ فقط دیکامپایل هستند.
 
 ## ساخت
 
@@ -44,7 +46,7 @@ Chaquopy 17.2.0، Python 3.10، AGP 8.7.3 و Gradle 8.9 تنظیم شده‌ان
 python3 -m unittest discover -s tests -v
 ```
 
-چهار تست موفق روی CPython 3.11.2 (شامل رگرسیون نبود sem_open): تبدیل دو نمونه واقعی question و tutorial از Ren’Py 8.2، فایل خراب/مفقود و try-harder با فایل خراب. این تست‌ها جای اجرای Chaquopy روی اندروید را نمی‌گیرند. تست instrumentation قرارداد JSON، ورودی خراب و دو نمونهٔ واقعی Ren’Py در `app/src/androidTest` قرار دارد. نتیجهٔ اجرای Android در بخش CI ثبت می‌شود.
+اکنون ۹ تست روی CPython محلی و Python 3.10 در CI موفق‌اند: چهار تست دیکامپایل (شامل دو نمونهٔ واقعی 8.2 و رگرسیون sem_open) و پنج تست کامپایل/امنیت/نحو. دو تست JVM و چهار تست instrumentation نیز در اجرای جدید موفق‌اند. این تست‌ها جای اجرای Chaquopy روی اندروید را نمی‌گیرند. تست instrumentation قرارداد JSON، ورودی خراب و دو نمونهٔ واقعی Ren’Py در `app/src/androidTest` قرار دارد. نتیجهٔ اجرای Android در بخش CI ثبت می‌شود.
 
 ## مشکلات رایج
 
@@ -109,3 +111,13 @@ Artifactها دائمی نیستند و تابع retention مخزنند؛ اگر
 CI علاوه بر این SDK اصلی 8.3.7 را دانلود می‌کند، با کامپایلر برنامه فایل می‌سازد، **سورس را حذف می‌کند** و SDK را زیر Xvfb اجرا می‌کند. اجرای label/call/if/while، Python و دیالوگ بدون تعامل و بارگذاری ATL باید موفق و marker ساخته شود؛ hash خروجی باید بدون بازنویسی توسط SDK ثابت بماند. گزارش در `sdk-execution.txt` و `sdk-validation.log` داخل artifact تست‌ها است. این یک سناریوی واقعی است، نه تضمین همهٔ اسکریپت‌ها.
 
 تست instrumentation جدید نیز روی Chaquopy کامپایل، دیکامپایل و جابه‌جایی چندبارهٔ دو موتور را اجرا می‌کند.
+
+### نتیجهٔ سبز نسخهٔ شامل کامپایل
+
+[Run 46403060155](https://github.com/Mamaliayda/Data/actions/runs/46403060155)، commit `a3c165f`: هر سه job موفق. ۹ تست Python، دو تست JVM، آزمون اجرای خروجی بدون سورس توسط SDK اصلی، assembleDebug و چهار تست instrumentation روی API 30 / x86_64 موفق‌اند. تست جدید Android، کامپایل و دیکامپایل را دو بار در همان VM اجرا می‌کند و خطای نحو را نیز می‌آزماید.
+
+- [APK جدید شامل کامپایل](https://github.com/Mamaliayda/Data/actions/runs/46403060155/artifacts/15370072943)
+- [گزارش‌ها و اجرای SDK](https://github.com/Mamaliayda/Data/actions/runs/46403060155/artifacts/15371776268)
+- [تست Android و logcat](https://github.com/Mamaliayda/Data/actions/runs/46403060155/artifacts/15370093273)
+
+این نتیجه مربوط به زیرمجموعهٔ مستندشده است، نه پشتیبانی همهٔ دستورات یا نسخه‌ها. به‌خصوص screen/layeredimage/python early و Ren’Py 7 فعال نیستند.
