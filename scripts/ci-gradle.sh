@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -uo pipefail
 mkdir -p test-reports
-./gradlew "$@" --stacktrace 2>&1 | tee "test-reports/gradle-$1.log"
+./gradlew "$@" --stacktrace --info 2>&1 | tee "test-reports/gradle-$1.log"
 status=${PIPESTATUS[0]}
 if [ "$status" -ne 0 ]; then
   python - "$1" <<'PY'

@@ -42,7 +42,8 @@ try:
     import _multiprocessing
     Lock()
 
-except ImportError:
+# Android/Chaquopy: importing multiprocessing may succeed while sem_open is unavailable.
+except (ImportError, OSError):
     traceback.print_exc(file=sys.stdout)
     print("The multiprocessing module is not available or broken! Proceeding with single threaded "
           "decompilation. This will be slow.\n")

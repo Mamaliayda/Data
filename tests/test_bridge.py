@@ -32,6 +32,22 @@ class BridgeTests(unittest.TestCase):
             path.unlink()
             self.assertFalse(json.loads(bridge.convert(str(path)))['ok'])
 
+    def test_android_missing_semaphores_falls_back(self):
+        import subprocess
+        code = """
+import sys, json
+from unittest.mock import patch
+sys.path.insert(0, sys.argv[1])
+with patch('multiprocessing.Lock', side_effect=OSError('sem_open unavailable')):
+    import bridge
+    result = json.loads(bridge.convert(sys.argv[2]))
+    assert not result['ok']
+    assert 'FileNotFoundError' in result['error']
+"""
+        subprocess.run([sys.executable, '-c', code,
+                        str(ROOT / 'app/src/main/assets/python'),
+                        '/nonexistent/broken.rpyc'], check=True, capture_output=True)
+
     def test_harder_corrupt(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / 'bad.rpyc'
