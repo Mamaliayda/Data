@@ -1,12 +1,12 @@
 # مبدل آفلاین Ren’Py برای اندروید
 
-> تصحیح اعتبارسنجی تاریخی: مرحلهٔ SDK در runهای قدیمی به‌علت نبود pipefail می‌توانست خطا را پنهان کند؛ سبزبودن آن به‌تنهایی اثبات اجرای موفق SDK نیست. اصلاح fail-fast و رفع خطای `renpy.exports.parser` در دست بررسی CI جدید است. نتایج جدید جایگزین ادعاهای SDK قدیمی خواهند شد.
+> تصحیح اعتبارسنجی تاریخی: مرحلهٔ SDK در runهای قدیمی به‌علت نبود pipefail می‌توانست خطا را پنهان کند؛ سبزبودن آن به‌تنهایی اثبات اجرای موفق SDK نیست. اصلاح fail-fast و رفع خطای `renpy.exports.parser` اکنون در [run 46414345204](https://github.com/Mamaliayda/Data/actions/runs/46414345204) تأیید شده است؛ فایل `sdk-verified.json` پس از همهٔ assertها ایجاد شده است. این نتیجه جایگزین ادعاهای SDK قدیمی است.
 
 پروژه Kotlin / Compose Material 3، minSdk 26 و targetSdk 34. رابط فارسی RTL با فونت Vazirmatn. تبدیل واقعی توسط unrpyc v2.0.3، کپی‌شده در `app/src/main/assets/python/unrpyc` از commit `3ae8334` انجام می‌شود. مجوز اصلی بدون تغییر نگه داشته شده است. برنامه مجوز اینترنت ندارد.
 
 **وضعیت جدید: دیکامپایل و کامپایل آزمایشی Ren’Py 8.3.7، آزمون اجرای خروجی با SDK اصلی و تست Chaquopy روی امولاتور سبز هستند. تست کامل مسیرهای SAF و رابط کاربری هنوز انجام نشده است.**
 
-**آخرین APK با پشتیبانی screen:** [دانلود app-debug](https://github.com/Mamaliayda/Data/actions/runs/46407748906/artifacts/15373392203) · [run سبز همراه SDK و امولاتور](https://github.com/Mamaliayda/Data/actions/runs/46407748906). لینک‌های قدیمی پایین صفحه تاریخچهٔ نسخه‌های پیشین‌اند.
+**آخرین APK با رفع خطای `renpy.exports.parser`:** [دانلود app-debug](https://github.com/Mamaliayda/Data/actions/runs/46414345204/artifacts/15375654223) · [run سبز با اعتبارسنجی سخت‌گیرانهٔ SDK و امولاتور](https://github.com/Mamaliayda/Data/actions/runs/46414345204). لینک‌های قدیمی پایین صفحه تاریخچهٔ نسخه‌های پیشین‌اند.
 
 ## ساخت
 
@@ -48,7 +48,7 @@ Chaquopy 17.2.0، Python 3.10، AGP 8.7.3 و Gradle 8.9 تنظیم شده‌ان
 python3 -m unittest discover -s tests -v
 ```
 
-مجموع تست‌های Python با رگرسیون screen اکنون ۱۱ است: چهار تست دیکامپایل و هفت تست کامپایل/امنیت/نحو. تست‌های JVM و instrumentation جداگانه در CI اجرا می‌شوند؛ لینک نتیجهٔ هر نسخه پایین آمده است. این تست‌ها جای اجرای Chaquopy روی اندروید را نمی‌گیرند. تست instrumentation قرارداد JSON، ورودی خراب و دو نمونهٔ واقعی Ren’Py در `app/src/androidTest` قرار دارد. نتیجهٔ اجرای Android در بخش CI ثبت می‌شود.
+مجموع تست‌های Python با رگرسیون screen و call/show screen اکنون ۱۳ است: چهار تست دیکامپایل و نه تست کامپایل/امنیت/نحو. تست‌های JVM و instrumentation جداگانه در CI اجرا می‌شوند؛ لینک نتیجهٔ هر نسخه پایین آمده است. این تست‌ها جای اجرای Chaquopy روی اندروید را نمی‌گیرند. تست instrumentation قرارداد JSON، ورودی خراب و دو نمونهٔ واقعی Ren’Py در `app/src/androidTest` قرار دارد. نتیجهٔ اجرای Android در بخش CI ثبت می‌شود.
 
 ## مشکلات رایج
 
@@ -141,3 +141,15 @@ CI علاوه بر این SDK اصلی 8.3.7 را دانلود می‌کند، �
 آزمایش کل x-menus.rpy بدون دریافت خود فایل ممکن نبوده است. وابستگی‌های بازی، تعریف style مستقل، SL سفارشی، layeredimage و هدف‌های غیر از 8.3.7 همچنان خارج از دامنه‌اند. نبود تصاویر در زمان اجرای بازی باید جداگانه رفع شود؛ کامپایل فایل‌های تصویر را بسته‌بندی نمی‌کند.
 
 اگر نصب APK debug جدید با خطای تداخل امضا متوقف شد، نسخهٔ قبلی debug را حذف و دوباره نصب کنید؛ runnerهای مختلف ممکن است کلید debug متفاوت داشته باشند. حذف اپ تنظیمات و مجوزهای SAF را پاک می‌کند؛ خروجی‌های پوشهٔ انتخابی را پیش از حذف محفوظ نگه دارید.
+
+## رفع خطای x-script.rpy: renpy.exports.parser
+
+callback استاندارد show/call screen در `000statements` باید به `renpy.parser.parse_arguments` دسترسی داشته باشد. لایهٔ سازگاری این ارجاع را نداشت؛ اکنون `exports.parser` به parser واقعی متصل است. تست شروع سرد Python و show/call با positional/keyword arguments و فرم `expression ... pass (...)` اضافه شد. تست Android نیز همین دستورها را قبل از دیکامپایل بررسی می‌کند.
+
+**نتیجهٔ معتبر جدید:** [run 46414345204](https://github.com/Mamaliayda/Data/actions/runs/46414345204)، commit `7b999e3`، هر سه job سبز: ۱۳ تست Python، دو JVM، پنج instrumentation، assembleDebug و آزمون SDK با pipefail و receipt اجباری. SDK از خروجی بدون سورس show/hide/call screen را اجرا کرد، screen مقدار ۲ را برگرداند و فایل RPYC تغییر نکرد. receipt تنها پس از این بررسی‌ها ساخته می‌شود.
+
+- [APK رفع‌شده](https://github.com/Mamaliayda/Data/actions/runs/46414345204/artifacts/15375654223)
+- [گزارش SDK و sdk-verified.json](https://github.com/Mamaliayda/Data/actions/runs/46414345204/artifacts/15374774963)
+- [گزارش Android و logcat](https://github.com/Mamaliayda/Data/actions/runs/46414345204/artifacts/15376530935)
+
+سورس کامل x-script.rpy ارائه نشده است؛ رفع خطای مشخص گزارش‌شده با نمونهٔ مستقل تأیید شده، نه صحت همهٔ محتوای فایل کاربر. هدف همچنان فقط Ren’Py 8.3.7 است.

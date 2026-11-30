@@ -103,3 +103,15 @@ APK جدید: https://github.com/Mamaliayda/Data/actions/runs/46407748906/artifa
 خطای گزارش‌شدهٔ x-script.rpy با سورس کوچک `call screen test(1)` در شروع سرد Python بازتولید شد. callback رسمی `parse_show_call_screen` در common از `renpy.parser.parse_arguments` استفاده می‌کند؛ globals این callback به exports محدود ما وصل است و exports.parser جا افتاده بود. ارجاع صریح به parser واقعی اضافه شد (بدون fallback عمومی یا ساخت AST جعلی). تست show/call با پارامتر و expression، شروع سرد، رفت‌وبرگشت و instrumentation گسترش یافت.
 
 **تصحیح مهم شواهد تاریخی:** سبزبودن step آزمون SDK در runهای قبلی اثبات اجرای موفق SDK نبود: shell پیش‌فرض نامشخص GitHub در pipeline به `tee` بدون pipefail می‌توانست شکست Python را پنهان کند. ادعای اجرای screen توسط SDK در یادداشت‌های قبلی معتبر محسوب نمی‌شود تا اجرای جدیدِ fail-fast انجام شود. تست‌های مستقیم pytest/instrumentation مستقل از این مشکل‌اند. workflow اکنون shell bash با pipefail و تنظیم صریح `set -euo pipefail` دارد، و receipt `sdk-verified.json` فقط پس از همهٔ assertهای اجرای واقعی ایجاد و در workflow الزامی می‌شود.
+
+
+### نتیجهٔ جدید و معتبر پس از سخت‌گیری pipeline
+Run https://github.com/Mamaliayda/Data/actions/runs/46414345204 (commit 7b999e3) کاملاً سبز شد. ۱۳ تست Python، دو JVM، پنج instrumentation روی API 30 و assembleDebug موفق‌اند. شروع سرد و رفت‌وبرگشت show/call با آرگومان و expression پوشش داده شد.
+
+این بار step SDK صریحاً `set -euo pipefail` دارد و receipt اجباری است. پس از حذف سورس، SDK اصلی 8.3.7 show/hide/call screen را با آرگومان اجرا کرد، screen مقدار rows=2 را برگرداند، marker نوشته شد و SHA خروجی ثابت ماند؛ فقط بعد از همهٔ assertها `sdk-verified.json` تولید شد. بنابراین این اجرای جدید مبنای ادعای اعتبار SDK است، نه صرفاً سبزی runهای قبلی که ممکن بود شکست pipeline را پنهان کنند.
+
+APK: https://github.com/Mamaliayda/Data/actions/runs/46414345204/artifacts/15375654223
+گزارش SDK و receipt: https://github.com/Mamaliayda/Data/actions/runs/46414345204/artifacts/15374774963
+گزارش emulator: https://github.com/Mamaliayda/Data/actions/runs/46414345204/artifacts/15376530935
+
+فایل کامل x-script.rpy در اختیار نبوده و موفقیت همهٔ محتوای آن ادعا نشده است. اصلاح مشخصاً ارجاع جاافتادهٔ parser در exports است؛ هیچ اجرای Python ورودی یا import موتور کامل به این منظور اضافه نشد.
