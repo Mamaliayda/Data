@@ -3,7 +3,7 @@ set -euo pipefail
 apk=${1:-app/build/outputs/apk/debug/app-debug.apk}
 mkdir -p test-reports
 # Pin the verifier to SDK build tools installed explicitly by the workflow.
-tools="$ANDROID_HOME/build-tools/34.0.0"
+tools="$ANDROID_HOME/build-tools/35.0.0"
 unzip -t "$apk" > test-reports/apk-zip.txt
 "$tools/apksigner" verify --verbose --print-certs "$apk" | tee test-reports/apk-signature.txt
 "$tools/zipalign" -c -P 16 -v 4 "$apk" > test-reports/apk-alignment.txt
