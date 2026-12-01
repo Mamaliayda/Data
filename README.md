@@ -3,6 +3,19 @@
 > تصحیح اعتبارسنجی تاریخی: مرحلهٔ SDK در runهای قدیمی به‌علت نبود pipefail می‌توانست خطا را پنهان کند؛ سبزبودن آن به‌تنهایی اثبات اجرای موفق SDK نیست. اصلاح fail-fast و رفع خطای `renpy.exports.parser` اکنون در [run 46414345204](https://github.com/Mamaliayda/Data/actions/runs/46414345204) تأیید شده است؛ فایل `sdk-verified.json` پس از همهٔ assertها ایجاد شده است. این نتیجه جایگزین ادعاهای SDK قدیمی است.
 
 
+### بررسی بستهٔ نصب روی Android 16 — نتیجهٔ جدید
+
+[APK بررسی‌شده](https://github.com/Mamaliayda/Data/actions/runs/46731344209/artifacts/15533691316) · [run سبز](https://github.com/Mamaliayda/Data/actions/runs/46731344209).
+
+همان APK آپلودشده، پس از download-artifact و تطبیق SHA256، روی امولاتور API36 (Android16) و API30 نصب و باز شد؛ برخلاف تست‌های قدیمی، فایل نصب اولیه در job امولاتور دوباره ساخته نشده است. امضای v2 با apksigner، صحت ZIP، badging/ABIهای ARM64 و x86_64 و هم‌ترازی ZIP برای صفحهٔ 16KB تأیید شد. بررسی ZIP alignment به معنی تأیید همهٔ ELFها یا اجرای ARM64/16KB واقعی نیست. آزمون‌های پل روی API30 جداگانه بعد از ثبت نصب artifact اجرا شدند.
+
+SHA256 APK داخل ZIP:
+`4997eeb70fb5f10b80875200ad90fa1c2ea87e5cd23427ba98366cf07ef2cb69`
+
+artifact APK اکنون فایل `.sha256` هم دارد. گزارش کامل شامل `apk-signature.txt`، `apk-alignment.txt`، `apk-badging.txt` و `apk-receipt.json` در build-test-reports است. گزارش نصب و نسخه/ABI/page size امولاتور در emulator-test-reports-api-36 و api-30 قرار دارد.
+
+این بررسی خطای نصب Xiaomi 11T Pro کاربر را بازتولید نکرد. ادعای «مشکل گوشی/دانلود» یا «ایراد نصب روی گوشی رفع شد» نداریم؛ برای تشخیص باقی‌مانده، خود APK دریافتی یا کد دقیق PackageInstaller/ADB نیاز است. سازگاری با ROM خاص Xiaomi و سخت‌افزار ARM64 روی دستگاه واقعی هنوز تأیید نشده است. نسخهٔ برنامه همچنان 0.2.0-parser2 است؛ در این تغییر فقط مسیر اعتبارسنجی بسته گسترش یافته است.
+
 ### نسخهٔ قابل تشخیص برای گزارش تکراری parser
 
 **[دانلود APK نسخهٔ 0.2.0-parser2](https://github.com/Mamaliayda/Data/actions/runs/46723758660/artifacts/15528381085)** — [run تأییدشده](https://github.com/Mamaliayda/Data/actions/runs/46723758660).

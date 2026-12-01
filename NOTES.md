@@ -126,3 +126,15 @@ APK: https://github.com/Mamaliayda/Data/actions/runs/46723758660/artifacts/15528
 
 ## بررسی ادعای فایل APK نامعتبر روی Android 16
 گزارش کاربر مبنی بر درست‌بودن فایل پذیرفته شد؛ علت نصب‌نشدن روی Xiaomi هنوز از پیام عمومی مشخص نیست و به کاربر/دانلود نسبت داده نمی‌شود. CI گسترش یافت: apksigner verify، تست ZIP، zipalign با صفحهٔ 16KB، badging و بررسی ARM64؛ checksum و receipt برای APK. job نصب از artifact واقعی download می‌کند، نه APK بازسازی‌شدهٔ Gradle، و API 36 (Android 16) در کنار API30 تست می‌شود. تست x86_64 جای تأیید ARM64 فیزیکی/Xiaomi را نمی‌گیرد.
+
+
+### نتیجهٔ واقعی audit نصب
+Run https://github.com/Mamaliayda/Data/actions/runs/46731344209 با commit 3a9be8c سبز: build، emulator(30)، emulator(36) و diagnostics. apksigner امضای v2 را تأیید کرد؛ ZIP، badging و وجود ARM64/x86_64 و zipalign -c -P16 موفق بود. verifier اولیه build-tools34 گزینه -P نداشت؛ از لاگ خوانده و فقط ابزار بررسی به build-tools35 ارتقا یافت. بسته همچنان با compile/target34 ساخته می‌شود.
+
+APK واقعی دانلودشده از artifact در API36 و API30 با adb install --no-streaming نصب، Activity باز و PID بررسی شد. SHA256 فایل نصب‌شده: 4997eeb70fb5f10b80875200ad90fa1c2ea87e5cd23427ba98366cf07ef2cb69. تست instrumentation API30 پس از ثبت شواهد نصب artifact جداگانه اجرا شد و موفق بود. API36 فقط نصب/بازشدن همان بسته را تأیید می‌کند، نه اجرای همهٔ قابلیت‌های Python.
+
+APK: https://github.com/Mamaliayda/Data/actions/runs/46731344209/artifacts/15533691316
+گزارش Android16: https://github.com/Mamaliayda/Data/actions/runs/46731344209/artifacts/15534845688
+گزارش audit/signature: https://github.com/Mamaliayda/Data/actions/runs/46731344209/artifacts/15531594219
+
+هیچ ایراد ساخت/امضای عمومی در این audit پیدا نشد و خطای Xiaomi بازتولید نشد؛ علت دستگاه کاربر همچنان نامشخص است. ZIP alignment 16KB تأیید شده، ولی ELF alignment/اجرای ARM64 فیزیکی یا دستگاه با صفحه 16KB از این تست نتیجه نمی‌شود. «رفع مشکل نصب کاربر» ادعا نمی‌شود.
