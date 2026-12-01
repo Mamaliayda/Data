@@ -16,10 +16,6 @@ permissions:
   actions: read
 jobs:
   build:
-    strategy:
-      fail-fast: false
-      matrix:
-        api: [30, 36]
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -72,6 +68,10 @@ jobs:
   emulator:
     if: github.event_name == 'workflow_dispatch' && inputs.emulator
     needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [30, 36]
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
