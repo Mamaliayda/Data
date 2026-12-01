@@ -115,3 +115,6 @@ APK: https://github.com/Mamaliayda/Data/actions/runs/46414345204/artifacts/15375
 گزارش emulator: https://github.com/Mamaliayda/Data/actions/runs/46414345204/artifacts/15376530935
 
 فایل کامل x-script.rpy در اختیار نبوده و موفقیت همهٔ محتوای آن ادعا نشده است. اصلاح مشخصاً ارجاع جاافتادهٔ parser در exports است؛ هیچ اجرای Python ورودی یا import موتور کامل به این منظور اضافه نشد.
+
+## تکرار گزارش exports.parser و تشخیص نسخهٔ نصب‌شده
+گزارش مجدد بدون سورس یا traceback نمی‌تواند ثابت کند که APK اصلاح‌شده نصب بوده است؛ تمام APKهای قبلی versionName=0.1.0 و versionCode=1 داشتند، پس تشخیص برای کاربر دشوار بود. نسخهٔ جدید 0.2.0-parser2 / code 2 روی خانه نمایش داده می‌شود. شناسهٔ parser2-exports-fix روی موفقیت و شکست bridge ثبت و traceback کامل خطا به گزارش اضافه شد. exports.parser در هر ورود سریال به compile_source نیز صریحاً به parser واقعی متصل می‌شود. ادعای تأیید فایل کامل x-script.rpy نداریم؛ call/show screen با رگرسیون سرد و گرم پوشش داده شده است.

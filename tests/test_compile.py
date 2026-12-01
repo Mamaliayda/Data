@@ -81,6 +81,20 @@ class CompileTests(unittest.TestCase):
                 self.assertTrue(decoded['ok'], decoded)
                 self.assertIn('call screen', path.read_text())
 
+    def test_compiler_diagnostics_identify_installed_engine(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp) / 'x-script.rpy'
+            p.write_text('label broken\n')
+            result = json.loads(bridge.compile_file(str(p)))
+            self.assertFalse(result['ok'])
+            self.assertIn('parser2-exports-fix', result['error'])
+            self.assertIn('Traceback', result['log'])
+            self.assertIn('compile_source', result['log'])
+            p.write_text('label start:\n    call screen test(1)\n    return\n')
+            result = json.loads(bridge.compile_file(str(p)))
+            self.assertTrue(result['ok'], result)
+            self.assertIn('parser2-exports-fix', result['log'])
+
     def test_call_screen_on_cold_python_start(self):
         import subprocess
         code = """

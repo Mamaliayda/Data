@@ -170,6 +170,10 @@ class CompileError(ValueError):
 
 def compile_source(source, logical_name):
     """Return RPYC2 bytes, with no Python bytecode and no game code execution."""
+    # Rebind explicitly on each invocation after namespace restoration. Never
+    # use generic missing-attribute stubs for this parse-time dependency.
+    exports.parser = renpy.parser
+    renpy.exports = exports
     script = make_script()
     renpy.parser.parse_errors = []
     renpy.parser.deferred_parse_errors = collections.defaultdict(list)

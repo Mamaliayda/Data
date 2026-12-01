@@ -88,7 +88,7 @@ class MainActivity : ComponentActivity() {
         }
         Surface(Modifier.fillMaxSize()) { Column(Modifier.fillMaxSize().padding(20.dp)) {
             Text("مبدل Ren’Py", style = MaterialTheme.typography.headlineMedium)
-            Text("آفلاین • بدون روت", color = MaterialTheme.colorScheme.primary)
+            Text("${BuildConfig.VERSION_NAME} • آفلاین • بدون روت", color = MaterialTheme.colorScheme.primary)
             Spacer(Modifier.height(16.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 listOf("خانه", "پردازش", "تنظیمات", "درباره").forEach { title -> TextButton(onClick = { page = title }) { Text(title) } }

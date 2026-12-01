@@ -1,5 +1,7 @@
 """Serial JSON bridge. Never execute game code; compilation uses the parser subset only."""
 import json
+import traceback
+ENGINE_BUILD = "parser2-exports-fix"
 import sys
 from pathlib import Path
 
@@ -56,9 +58,10 @@ def compile_file(path, target_version='8.3.7', logical_name='script.rpy'):
         blob = blob[:-16] + hashlib.md5(raw).digest()
         temp.write_bytes(blob)
         temp.replace(target)
-        return json.dumps({'ok': True, 'output': str(target), 'log': 'Ren’Py 8.3.7 — کامپایل آزمایشی', 'error': ''}, ensure_ascii=False)
+        return json.dumps({'ok': True, 'output': str(target), 'log': ENGINE_BUILD + ' — Ren’Py 8.3.7 — کامپایل آزمایشی', 'error': ''}, ensure_ascii=False)
     except Exception as exc:
         temp.unlink(missing_ok=True)
         # Existing output is never deleted on a failed compile.
-        return json.dumps({'ok': False, 'output': '', 'log': '',
-                           'error': type(exc).__name__ + ': ' + str(exc)}, ensure_ascii=False)
+        return json.dumps({'ok': False, 'output': '',
+                           'log': ENGINE_BUILD + '\n' + traceback.format_exc(),
+                           'error': ENGINE_BUILD + ' — ' + type(exc).__name__ + ': ' + str(exc)}, ensure_ascii=False)
