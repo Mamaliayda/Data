@@ -123,3 +123,6 @@ APK: https://github.com/Mamaliayda/Data/actions/runs/46414345204/artifacts/15375
 نتیجهٔ نسخهٔ قابل تشخیص: https://github.com/Mamaliayda/Data/actions/runs/46723758660 (4f2715a) سبز شد؛ ۱۴ تست Python، دو JVM، آزمون SDK با receipt و پنج instrumentation موفق. شماره نسخه 0.2.0-parser2 و code=2، شناسهٔ موتور parser2-exports-fix است. پس از نصب dependency اعلام‌شدهٔ future==1.0.0 در sandbox، ۱۴ تست محلی نیز موفق شد (تلاش نخست محلی به نبود همین dependency شکست خورده بود، نه خطای parser).
 APK: https://github.com/Mamaliayda/Data/actions/runs/46723758660/artifacts/15528381085
 گزارش‌ها: build-test-reports artifact 15529010841 و emulator-test-reports artifact 15529882491 در همان run. علت تکرار خطای روی دستگاه کاربر بدون نسخه/traceback/فایل مشخص نشده؛ احتمال نصب APK قبلی به‌عنوان واقعیت گزارش نمی‌شود.
+
+## بررسی ادعای فایل APK نامعتبر روی Android 16
+گزارش کاربر مبنی بر درست‌بودن فایل پذیرفته شد؛ علت نصب‌نشدن روی Xiaomi هنوز از پیام عمومی مشخص نیست و به کاربر/دانلود نسبت داده نمی‌شود. CI گسترش یافت: apksigner verify، تست ZIP، zipalign با صفحهٔ 16KB، badging و بررسی ARM64؛ checksum و receipt برای APK. job نصب از artifact واقعی download می‌کند، نه APK بازسازی‌شدهٔ Gradle، و API 36 (Android 16) در کنار API30 تست می‌شود. تست x86_64 جای تأیید ARM64 فیزیکی/Xiaomi را نمی‌گیرد.
